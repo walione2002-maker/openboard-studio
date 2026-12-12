@@ -40,6 +40,7 @@ type NavTab = 'boards' | 'members' | 'groups' | 'sso' | 'ai' | 'mcp' | 'integrat
 
 export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout, onOpenBoard }) => {
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
+  const [workspacesLoaded, setWorkspacesLoaded] = useState(false);
   const [activeWsId, setActiveWsId] = useState<string>('');
   const [folders, setFolders] = useState<FolderDto[]>([]);
   const [activeFolderId, setActiveFolderId] = useState<string>('');
@@ -60,10 +61,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout, onOpenBoar
   }, []);
 
   async function loadWorkspaces() {
-    const res = await api.listWorkspaces();
-    setWorkspaces(res.workspaces);
-    if (res.workspaces.length > 0 && !activeWsId) {
-      setActiveWsId(res.workspaces[0]!.id);
+    try {
+      const res = await api.listWorkspaces();
+      setWorkspaces(res.workspaces);
+      if (res.workspaces.length > 0 && !activeWsId) {
+        setActiveWsId(res.workspaces[0]!.id);
+      }
+    } finally {
+      setWorkspacesLoaded(true);
     }
   }
 
@@ -290,9 +295,32 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout, onOpenBoar
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto p-6 lg:p-10">
-        {!activeWs ? (
+        {!workspacesLoaded ? (
           <div className="text-center py-20 text-slate-500">
             Loading workspace...
+          </div>
+        ) : !activeWs ? (
+          <div className="max-w-md mx-auto text-center py-20 space-y-4">
+            <div className="text-lg font-bold text-slate-900">No Workspace Found</div>
+            <p className="text-xs text-slate-500">
+              Create a free workspace or sign in with an account to start building boards.
+            </p>
+            <div className="flex justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => void loadWorkspaces()}
+                className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold"
+              >
+                Sign Out / Switch Account
+              </button>
+            </div>
           </div>
         ) : tab !== 'boards' ? (
           <div className="max-w-5xl mx-auto">

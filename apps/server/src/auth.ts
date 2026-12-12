@@ -270,6 +270,7 @@ export function registerAuthRoutes(app: FastifyInstance, db: DbClient, config: A
     );
 
     const profile = toUserProfile(userRow);
+    await ensureDefaultWorkspace(db, profile);
     await createSessionForUser(db, reply, userId, config);
     return { user: profile };
   });

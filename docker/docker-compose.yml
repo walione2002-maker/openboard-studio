@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: openboard
+      POSTGRES_PASSWORD: openboard_dev_password
+      POSTGRES_DB: openboard
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  openboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      APP_ORIGIN: http://localhost:4000
+      DATABASE_URL: postgres://openboard:openboard_dev_password@postgres:5432/openboard
+      SESSION_SECRET: change-this-to-a-long-random-production-secret
+      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      UPLOAD_DIR: /app/data/uploads
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    volumes:
+      - uploads:/app/data/uploads
+
+volumes:
+  pgdata:
+  uploads:

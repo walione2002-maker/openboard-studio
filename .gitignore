@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+data/
+uploads/
+*.db
+*.db-wal
+*.db-shm
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db

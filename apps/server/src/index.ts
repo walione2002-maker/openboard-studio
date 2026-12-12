@@ -6,7 +6,6 @@ import cookieParser from 'node:querystring';
 import Fastify from 'fastify';
 import fastifyCookie from '@fastify/cookie';
 import fastifyMultipart from '@fastify/multipart';
-import fastifyStatic from '@fastify/static';
 import { WebSocketServer } from 'ws';
 import { loadConfig, type AppConfig } from './config.js';
 import { createDbClient, type DbClient } from './db.js';
@@ -76,6 +75,7 @@ export async function buildApp(overrides?: Partial<AppConfig>): Promise<AppRunti
   // Serve built frontend in standalone production (Vercel CDN serves apps/web/dist directly)
   const webDistDir = path.resolve(import.meta.dirname, '../../web/dist');
   if (!process.env.VERCEL && fs.existsSync(webDistDir)) {
+    const { default: fastifyStatic } = await import('@fastify/static');
     await app.register(fastifyStatic, {
       root: webDistDir,
       prefix: '/',
